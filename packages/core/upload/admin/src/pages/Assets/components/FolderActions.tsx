@@ -112,7 +112,7 @@ export const FolderActions = ({
         })}
       </Menu.Item>
       <Menu.Separator />
-      {/* TODO: gate Rename, Move and Delete on `assets.canUpdate` CMS-387 */}
+      {/* TODO: gate Rename, Move and Delete on `assets.canUpdate` */}
       {showRename && (
         <Menu.Item startIcon={<Pencil />} onSelect={() => setIsRenameOpen(true)}>
           {formatMessage({
