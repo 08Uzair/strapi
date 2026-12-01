@@ -4,7 +4,9 @@ import { expect, type Locator, type Page } from '@playwright/test';
 
 import { ConfirmDialog, Notifications } from '../../components';
 
+import { DraftRelationsDialog } from './draft-relations-dialog';
 import { localeCode, localeUrl } from './locale-url';
+import { RelationModal } from './relation-modal';
 
 /** Content Manager > an entry: the edit view. */
 export class EditViewPage {
@@ -344,5 +346,36 @@ export class EditViewPage {
    */
   tab(name: 'Draft' | 'Published'): Locator {
     return this.page.getByRole('tab', { name });
+  }
+
+  /**
+   * Publishes an entry whose relations point to drafts: Strapi asks first (`1 linked entry is
+   * still in draft…`), and the Publish button of the dialog confirms. Waits for the `Published
+   * document` notification and closes it.
+   */
+  async publishWithDraftRelations() {
+    await this.publishButton.click();
+    await new DraftRelationsDialog(this.page).publishButton.click();
+    await new Notifications(this.page).dismiss('Published document');
+  }
+
+  /**
+   * Opens a related entry from its relation (`relation`): the relation modal, then its
+   * `Go to entry` button, which opens the related entry's edit view.
+   */
+  async goToRelation(entryTitle: string) {
+    await this.relation(entryTitle).click();
+    await new RelationModal(this.page).goToEntryButton.click();
+  }
+
+  /**
+   * Deletes the entry (`Delete entry` in the header menu), waits for the `Deleted document`
+   * notification and closes it.
+   */
+  async deleteEntry() {
+    await this.headerActionsButton.click();
+    await this.page.getByRole('menuitem', { name: /^Delete entry/ }).click();
+    await new ConfirmDialog(this.page).confirm();
+    await new Notifications(this.page).dismiss('Deleted document');
   }
 }
